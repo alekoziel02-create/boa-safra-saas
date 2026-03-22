@@ -1,0 +1,12 @@
+{
+  "env": {
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "64000"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(grep -n '```typescript' \"c:/Users/alexandro.kozie/Desktop/APP - BOA SAFRA/APP 2/docs/superpowers/plans/2026-03-21-boa-safra-saas-plan.md\")",
+      "Bash(npx create-next-app@14 . --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --yes)",
+      "Bash(npx create-next-app@14 ./temp-init --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --yes)"
+    ]
+  }
+}
