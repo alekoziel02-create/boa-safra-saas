@@ -1,0 +1,198 @@
+"use client";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import type { Integrado } from "@/types";
+
+const STATUS_OPTIONS = [
+  "CULTIVANDO",
+  "COLHENDO",
+  "COLHIDO",
+  "FINALIZADO",
+  "AGUARDANDO",
+];
+
+const schema = z.object({
+  nome_produtor: z.string().min(1, "Obrigatório"),
+  safra: z.string().optional().nullable(),
+  uf: z.string().max(2).optional().nullable(),
+  municipio: z.string().optional().nullable(),
+  cultivar: z.string().optional().nullable(),
+  area_ha: z.coerce.number().optional().nullable(),
+  status_plantio: z.string().optional().nullable(),
+  tipo_campo: z.string().optional().nullable(),
+  tipo_contrato: z.string().optional().nullable(),
+  responsavel: z.string().optional().nullable(),
+  assistente: z.string().optional().nullable(),
+  valor_total: z.coerce.number().optional().nullable(),
+  volume_bag: z.coerce.number().optional().nullable(),
+  obs: z.string().optional().nullable(),
+});
+
+type FormData = z.infer<typeof schema>;
+
+interface IntegradoFormProps {
+  open: boolean;
+  onClose: () => void;
+  onSaved: () => void;
+  initial?: Integrado | null;
+}
+
+export function IntegradoForm({
+  open,
+  onClose,
+  onSaved,
+  initial,
+}: IntegradoFormProps) {
+  const isEdit = !!initial;
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<FormData>({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(schema) as any,
+    defaultValues: initial
+      ? {
+          nome_produtor: initial.nome_produtor ?? "",
+          safra: initial.safra,
+          uf: initial.uf,
+          municipio: initial.municipio,
+          cultivar: initial.cultivar,
+          area_ha: initial.area_ha,
+          status_plantio: initial.status_plantio,
+          tipo_campo: initial.tipo_campo,
+          tipo_contrato: initial.tipo_contrato,
+          responsavel: initial.responsavel,
+          assistente: initial.assistente,
+          valor_total: initial.valor_total,
+          volume_bag: initial.volume_bag,
+          obs: initial.obs,
+        }
+      : { nome_produtor: "" },
+  });
+
+  async function onSubmit(values: FormData) {
+    const method = isEdit ? "PUT" : "POST";
+    const body = isEdit ? { ...values, id: initial!.id } : values;
+    const res = await fetch("/api/integrado", {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const e = await res.json();
+      toast.error(e.error ?? "Erro");
+      return;
+    }
+    toast.success(isEdit ? "Integrado atualizado" : "Integrado criado");
+    reset();
+    onClose();
+    onSaved();
+  }
+
+  const tf = (name: keyof FormData, label: string, placeholder = "") => (
+    <div className="space-y-1">
+      <Label htmlFor={name}>{label}</Label>
+      <Input id={name} placeholder={placeholder} {...register(name)} />
+      {errors[name] && (
+        <p className="text-xs text-red-500">
+          {errors[name]?.message as string}
+        </p>
+      )}
+    </div>
+  );
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-green-agro-700">
+            {isEdit ? "Editar Integrado" : "Novo Integrado"}
+          </DialogTitle>
+        </DialogHeader>
+        <form
+          onSubmit={handleSubmit(onSubmit as never)}
+          className="grid grid-cols-2 gap-3"
+        >
+          {tf("nome_produtor", "Produtor *")}
+          {tf("safra", "Safra")}
+          {tf("uf", "UF")}
+          {tf("municipio", "Município")}
+          {tf("cultivar", "Cultivar")}
+          {tf("area_ha", "Área (ha)")}
+
+          <div className="space-y-1">
+            <Label>Status Plantio</Label>
+            <Select
+              value={watch("status_plantio") ?? ""}
+              onValueChange={(v) => setValue("status_plantio", v as string | null)}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione" />
+              </SelectTrigger>
+              <SelectContent>
+                {STATUS_OPTIONS.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {s}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {tf("tipo_campo", "Tipo Campo")}
+          {tf("tipo_contrato", "Tipo Contrato")}
+          {tf("responsavel", "Responsável")}
+          {tf("assistente", "Assistente")}
+          {tf("valor_total", "Valor Total")}
+          {tf("volume_bag", "Volume (bag)")}
+          <div className="col-span-2 space-y-1">
+            <Label>Obs.</Label>
+            <Input {...register("obs")} />
+          </div>
+
+          <DialogFooter className="col-span-2 pt-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              className="bg-green-agro-700 hover:bg-green-agro-900"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                "Salvar"
+              )}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
