@@ -40,7 +40,7 @@ export function IntegradoFilters({
   onClear,
 }: IntegradoFiltersProps) {
   return (
-    <div className="bg-white rounded-xl border p-4">
+    <div className="bg-white rounded-xl border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.07)] p-4">
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
@@ -48,7 +48,7 @@ export function IntegradoFilters({
             placeholder="Buscar..."
             value={filters.search}
             onChange={(e) => onChange("search", e.target.value)}
-            className="pl-8 w-48 h-9"
+            className="pl-8 w-48 h-9 focus-visible:ring-green-500/20 focus-visible:border-green-500"
           />
         </div>
 
