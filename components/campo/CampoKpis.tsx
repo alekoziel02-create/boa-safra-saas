@@ -22,11 +22,7 @@ export function CampoKpisCards({ kpis }: { kpis: CampoKpis | null }) {
       <KpiCard
         label="Volume Total (kg)"
         value={formatNumber(kpis.volume_total_kg)}
-      />
-      <KpiCard
-        label="Produtividade (sc/60kg)"
-        value={formatNumber(kpis.produtividade_media, 1)}
-        colorClass="border-blue-500"
+        colorClass="border-emerald-500"
       />
     </div>
   );

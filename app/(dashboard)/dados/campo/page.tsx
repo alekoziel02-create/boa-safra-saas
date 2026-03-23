@@ -13,37 +13,43 @@ import { Plus } from "lucide-react";
 import { useCampo } from "@/hooks/useCampo";
 import { useAuth } from "@/hooks/useAuth";
 import { useDebounce } from "@/hooks/useDebounce";
+import { getCampoExport } from "@/lib/supabase/queries/campo";
 import type { Campo } from "@/types";
 
 const INIT = {
   search: "",
+  codigo_campo: "",
   produtor: "",
-  local_beneficiamento: "",
   cooperado: "",
-  propriedade: "",
   cultivar: "",
+  uf: "",
+  municipio: "",
   talhao: "",
-  data_plantio_inicio_from: "",
-  data_plantio_inicio_to: "",
-  data_colheita_from: "",
-  data_colheita_to: "",
 };
 
 export default function CampoPage() {
   const { isAdmin } = useAuth();
   const [filters, setFilters] = useState(INIT);
   const [page, setPage] = useState(1);
-  const debouncedSearch = useDebounce(filters.search, 300);
 
-  const { data, count, kpis, options, loading, reload } = useCampo({
-    ...filters,
-    search: debouncedSearch,
+  // Debounce the filters object so rapid combobox changes only fire one query.
+  const debouncedFilters = useDebounce(filters, 300);
+
+  const { data, count, kpis, options, produtorStats, municipioStats, volumeStats, loading, reload } = useCampo({
+    ...debouncedFilters,
     page,
     pageSize: 20,
   });
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Campo | null>(null);
+  const [formKey, setFormKey] = useState(0);
+
+  function openForm(row: Campo | null) {
+    setEditing(row);
+    setFormKey((k) => k + 1);
+    setFormOpen(true);
+  }
 
   function setFilter(key: string, value: string) {
     setFilters((f) => ({ ...f, [key]: value }));
@@ -66,19 +72,19 @@ export default function CampoPage() {
           onClear={clearFilters}
         />
         <CampoKpisCards kpis={kpis} />
-        {!loading && data.length > 0 && <CampoCharts data={data} />}
+        {!loading && count > 0 && <CampoCharts produtorStats={produtorStats} municipioStats={municipioStats} volumeStats={volumeStats} />}
         <div className="flex items-center justify-between">
           <p className="text-sm text-gray-500">{count} registros</p>
           <div className="flex gap-2">
             <ExportButton
-              getData={() => data as unknown as Record<string, unknown>[]}
+              getData={() => getCampoExport(debouncedFilters)}
               filename="campo"
             />
             {isAdmin && (
               <Button
                 size="sm"
                 className="bg-green-agro-700 hover:bg-green-agro-900"
-                onClick={() => { setEditing(null); setFormOpen(true); }}
+                onClick={() => openForm(null)}
               >
                 <Plus className="w-4 h-4 mr-1" /> Novo Campo
               </Button>
@@ -93,10 +99,11 @@ export default function CampoPage() {
           loading={loading}
           isAdmin={isAdmin}
           onPageChange={setPage}
-          onEdit={(row) => { setEditing(row); setFormOpen(true); }}
+          onEdit={(row) => openForm(row)}
         />
       </div>
       <CampoForm
+        key={formKey}
         open={formOpen}
         onClose={() => setFormOpen(false)}
         onSaved={reload}

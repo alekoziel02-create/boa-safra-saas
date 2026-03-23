@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \":*)",
+      "Bash(npx shadcn@latest add command popover --yes)",
+      "Bash(npx shadcn@latest add command popover)"
+    ]
+  }
+}

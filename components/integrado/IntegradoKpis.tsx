@@ -47,6 +47,11 @@ export function IntegradoKpis({ kpis }: { kpis: IntegradoKpis | null }) {
         icon={<Sprout className="w-4 h-4" />}
       />
       <KpiCard
+        label="Toneladas"
+        value={formatNumber(kpis.toneladas_total, 1) + " t"}
+        colorClass="border-emerald-500"
+      />
+      <KpiCard
         label="Valor Total"
         value={formatCurrency(kpis.valor_total)}
       />

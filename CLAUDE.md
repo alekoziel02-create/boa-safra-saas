@@ -57,18 +57,28 @@ Component → fetch /api/<entity>  →  API route verifies caller role (server c
 - Tables: `cadastro`, `integrado`, `campos`
 - RLS: SELECT for all authenticated users; INSERT/UPDATE for `admin` only (enforced via `get_user_role()` SQL function that reads `auth.jwt() -> 'app_metadata' ->> 'role'`)
 - DELETE is out of scope — no RLS policy is active for DELETE
-- FK: `integrado.cadastro_id → cadastro.id`, `campos.integrado_id → integrado.id`
-- KPI aggregation views: `integrado_kpis`, `campo_kpis`
+- FK: `integrado.cadastro_id → cadastro.id` (ON DELETE SET NULL), `campos.integrado_id → integrado.id` (ON DELETE SET NULL)
+- Views `integrado_kpis` and `campo_kpis` exist in the schema but **KPIs are now computed client-side** from the full filtered dataset (not from the views) so they stay in sync with active filters
 - Full schema in `supabase-schema.sql` — run in Supabase SQL Editor
 
 ### Pagination
 All tables use **server-side pagination** via Supabase `.range((page-1)*size, page*size-1)`. TanStack Table runs in `manualPagination: true` mode — it never holds the full dataset.
 
-### Excel export
-`services/exportExcel.ts` → `exportToExcel(data, filename)` — receives already-filtered/paginated rows, writes `.xlsx` via SheetJS.
+### Charts / Stats pattern
+Charts must **never** compute from the paginated `data` array (only 20 rows). Each module has dedicated stats query functions that fetch **all** filtered records for aggregation:
+- INTEGRADO: `getIntegradoUfStats`, `getIntegradoCultivarStats`, `getIntegradoProdutorStats`, `getIntegradoToneladasStats`
+- CAMPO: `getCampoMunicipioStats`, `getCampoCultivarStats`, `getCampoProdutorStats`
 
-### Excel import (CADASTRO)
-Client parses the file with SheetJS → sends JSON array to `POST /api/cadastro/import` → API route validates with Zod → admin client upserts (conflict on `cpf_cnpj`).
+All stats queries share the same filter logic as the list query and are called in `Promise.all` inside the hook's `loadData`.
+
+### Excel export
+`ExportButton` accepts a `getData` async function — for INTEGRADO it calls `getIntegradoExport(filters)` which fetches **all** filtered rows (not just the current page). `services/exportExcel.ts` → `exportToExcel(data, filename)` writes `.xlsx` via SheetJS.
+
+### Excel import
+`scripts/import-excel.mjs` reads all three tabs (CADASTRO, INTEGRADO, CAMPO) from an `.xlsx` file and upserts into Supabase using the service role key. Run with `node scripts/import-excel.mjs <file.xlsx>` after setting env vars. The INTEGRADO tab maps `TONELADAS` → `toneladas` column.
+
+### Forms
+All form inputs use React Hook Form `Controller` (controlled mode), not `register` (uncontrolled). This is required for Radix Dialog compatibility — Dialog animation completes before refs are set, so uncontrolled inputs open blank. The parent page uses a `formKey` counter (`setFormKey(k => k+1)`) passed as `key` to the form to guarantee remount on every open, including re-editing the same row.
 
 ## Environment variables
 

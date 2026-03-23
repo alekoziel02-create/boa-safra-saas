@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
@@ -50,39 +50,53 @@ export function CampoForm({
   initial,
 }: CampoFormProps) {
   const isEdit = !!initial;
+
+  const defaultValues: FormData = {
+    produtor: initial?.produtor ?? "",
+    cooperado: initial?.cooperado ?? "",
+    cultivar: initial?.cultivar ?? "",
+    municipio: initial?.municipio ?? "",
+    uf: initial?.uf ?? "",
+    area_ha: initial?.area_ha ?? null,
+    situacao: initial?.situacao ?? "",
+    talhao: initial?.talhao ?? "",
+    safra: initial?.safra ?? "",
+    local_beneficiamento: initial?.local_beneficiamento ?? "",
+    propriedade: initial?.propriedade ?? "",
+    produtividade_sc60kg: initial?.produtividade_sc60kg ?? null,
+    volume_kg: initial?.volume_kg ?? null,
+  };
+
   const {
-    register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(schema) as any,
-    defaultValues: initial
-      ? {
-          produtor: initial.produtor ?? "",
-          cooperado: initial.cooperado ?? null,
-          cultivar: initial.cultivar ?? null,
-          municipio: initial.municipio ?? null,
-          uf: initial.uf ?? null,
-          area_ha: initial.area_ha ?? null,
-          situacao: initial.situacao ?? null,
-          talhao: initial.talhao ?? null,
-          safra: initial.safra ?? null,
-          local_beneficiamento: initial.local_beneficiamento ?? null,
-          propriedade: initial.propriedade ?? null,
-          produtividade_sc60kg: initial.produtividade_sc60kg ?? null,
-          volume_kg: initial.volume_kg ?? null,
-        }
-      : { produtor: "" },
+    defaultValues,
   });
 
   useEffect(() => {
     if (open) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      reset((initial ?? {}) as any);
+      reset({
+        produtor: initial?.produtor ?? "",
+        cooperado: initial?.cooperado ?? "",
+        cultivar: initial?.cultivar ?? "",
+        municipio: initial?.municipio ?? "",
+        uf: initial?.uf ?? "",
+        area_ha: initial?.area_ha ?? null,
+        situacao: initial?.situacao ?? "",
+        talhao: initial?.talhao ?? "",
+        safra: initial?.safra ?? "",
+        local_beneficiamento: initial?.local_beneficiamento ?? "",
+        propriedade: initial?.propriedade ?? "",
+        produtividade_sc60kg: initial?.produtividade_sc60kg ?? null,
+        volume_kg: initial?.volume_kg ?? null,
+      });
     }
-  }, [open, initial]);
+  }, [open, initial, reset]);
 
   async function onSubmit(values: FormData) {
     const method = isEdit ? "PUT" : "POST";
@@ -106,7 +120,18 @@ export function CampoForm({
   const tf = (name: keyof FormData, label: string) => (
     <div className="space-y-1">
       <Label htmlFor={name}>{label}</Label>
-      <Input id={name} {...register(name)} />
+      <Controller
+        name={name}
+        control={control}
+        render={({ field }) => (
+          <Input
+            id={name}
+            {...field}
+            value={(field.value as string) ?? ""}
+            onChange={(e) => field.onChange(e.target.value)}
+          />
+        )}
+      />
       {errors[name] && (
         <p className="text-xs text-red-500">
           {errors[name]?.message as string}
@@ -124,8 +149,7 @@ export function CampoForm({
           </DialogTitle>
         </DialogHeader>
         <form
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          onSubmit={handleSubmit(onSubmit as any)}
+          onSubmit={handleSubmit(onSubmit as never)}
           className="grid grid-cols-2 gap-3"
         >
           {tf("produtor", "Produtor *")}

@@ -116,6 +116,7 @@ export function CampoTable({
   const totalPages = Math.ceil(count / pageSize) || 1;
 
   const columns: ColumnDef<Campo>[] = [
+    { accessorKey: "codigo_campo", header: "Campo" },
     { accessorKey: "produtor", header: "Produtor" },
     { accessorKey: "cooperado", header: "Cooperado" },
     { accessorKey: "cultivar", header: "Cultivar" },

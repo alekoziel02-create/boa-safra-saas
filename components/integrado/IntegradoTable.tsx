@@ -107,6 +107,7 @@ export function IntegradoTable({
     { accessorKey: "uf", header: "UF" },
     { accessorKey: "municipio", header: "Município" },
     { accessorKey: "cultivar", header: "Cultivar" },
+    { accessorKey: "local_beneficiamento", header: "Local Beneficiamento" },
     {
       accessorKey: "area_ha",
       header: "Área (ha)",
@@ -183,7 +184,7 @@ export function IntegradoTable({
   return (
     <>
       <div className="space-y-3">
-        <div className="rounded-lg border bg-white overflow-hidden">
+        <div className="rounded-lg border bg-white overflow-x-auto">
           <Table>
             <TableHeader>
               {table.getHeaderGroups().map((hg) => (

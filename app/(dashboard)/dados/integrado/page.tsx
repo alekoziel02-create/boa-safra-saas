@@ -13,15 +13,16 @@ import { Plus } from "lucide-react";
 import { useIntegrado } from "@/hooks/useIntegrado";
 import { useAuth } from "@/hooks/useAuth";
 import { useDebounce } from "@/hooks/useDebounce";
+import { getIntegradoExport } from "@/lib/supabase/queries/integrado";
 import type { Integrado } from "@/types";
 
 const INITIAL_FILTERS = {
   search: "",
   safra: "",
-  uf: "",
-  municipio: "",
-  responsavel: "",
   cultivar: "",
+  produtor: "",
+  local_beneficiamento: "",
+  uf: "",
   status_plantio: "",
   tipo_campo: "",
   tipo_contrato: "",
@@ -31,17 +32,25 @@ export default function IntegradoPage() {
   const { isAdmin } = useAuth();
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [page, setPage] = useState(1);
-  const debouncedSearch = useDebounce(filters.search, 300);
 
-  const { data, count, kpis, options, loading, reload } = useIntegrado({
-    ...filters,
-    search: debouncedSearch,
+  // Debounce the filters object so rapid combobox changes only fire one query.
+  const debouncedFilters = useDebounce(filters, 300);
+
+  const { data, count, kpis, options, produtorStats, ufStats, cultivarStats, toneladasStats, loading, reload } = useIntegrado({
+    ...debouncedFilters,
     page,
     pageSize: 20,
   });
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Integrado | null>(null);
+  const [formKey, setFormKey] = useState(0);
+
+  function openForm(row: Integrado | null) {
+    setEditing(row);
+    setFormKey((k) => k + 1);
+    setFormOpen(true);
+  }
 
   function setFilter(key: string, value: string) {
     setFilters((f) => ({ ...f, [key]: value }));
@@ -67,23 +76,27 @@ export default function IntegradoPage() {
 
         <IntegradoKpis kpis={kpis} />
 
-        {!loading && data.length > 0 && <IntegradoCharts data={data} />}
+        {!loading && count > 0 && (
+          <IntegradoCharts
+            ufStats={ufStats}
+            cultivarStats={cultivarStats}
+            produtorStats={produtorStats}
+            toneladasStats={toneladasStats}
+          />
+        )}
 
         <div className="flex items-center justify-between">
           <p className="text-sm text-gray-500">{count} registros</p>
           <div className="flex gap-2">
             <ExportButton
-              getData={() => data as unknown as Record<string, unknown>[]}
+              getData={() => getIntegradoExport(debouncedFilters)}
               filename="integrado"
             />
             {isAdmin && (
               <Button
                 size="sm"
                 className="bg-green-agro-700 hover:bg-green-agro-900"
-                onClick={() => {
-                  setEditing(null);
-                  setFormOpen(true);
-                }}
+                onClick={() => openForm(null)}
               >
                 <Plus className="w-4 h-4 mr-1" /> Novo Integrado
               </Button>
@@ -99,14 +112,12 @@ export default function IntegradoPage() {
           loading={loading}
           isAdmin={isAdmin}
           onPageChange={setPage}
-          onEdit={(row) => {
-            setEditing(row);
-            setFormOpen(true);
-          }}
+          onEdit={(row) => openForm(row)}
         />
       </div>
 
       <IntegradoForm
+        key={formKey}
         open={formOpen}
         onClose={() => setFormOpen(false)}
         onSaved={reload}

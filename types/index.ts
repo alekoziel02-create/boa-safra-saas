@@ -89,6 +89,7 @@ export interface IntegradoKpis {
   aguardando: number;
   volume_total_bag: number;
   valor_total: number;
+  toneladas_total: number;
 }
 
 // ─── CAMPO ───────────────────────────────────────────────────
@@ -152,7 +153,6 @@ export interface CampoKpis {
   area_total: number;
   area_colhida: number;
   volume_total_kg: number;
-  produtividade_media: number;
 }
 
 // ─── USUÁRIO ─────────────────────────────────────────────────

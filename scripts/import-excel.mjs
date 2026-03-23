@@ -31,37 +31,78 @@ const wb = XLSX.read(readFileSync(filePath));
 console.log("Abas disponíveis:", wb.SheetNames);
 
 // ── CADASTRO ──────────────────────────────────────────────────────────────────
+// NOTE: The CADASTRO sheet headers are misaligned with the actual data columns.
+// The real column layout (by position) is:
+//   [0] COD Fornecedor  [1] seq  [2] Nome  [3] Código postal  [4] UF
+//   [5] Rua  [6] Cidade  [7] Bairro  [8] CNPJ  [9] CPF
+//   [10] Inscrição Estadual  [11] CPF/CNPJ
+// We use header:1 (positional) to read the data correctly.
 const sheetCadastro =
   wb.Sheets["CADASTRO"] ??
   wb.Sheets["cadastro"] ??
   wb.Sheets[wb.SheetNames[0]];
 
 if (sheetCadastro) {
-  const rows = XLSX.utils.sheet_to_json(sheetCadastro);
-  const mapped = rows
+  const rawRows = XLSX.utils.sheet_to_json(sheetCadastro, {
+    header: 1,
+    defval: null,
+  });
+  // Skip header row (index 0)
+  const dataRows = rawRows.slice(1);
+  const mapped = dataRows
     .map((r) => ({
-      nome: r["NOME"] ?? r["Nome"] ?? r["nome"] ?? null,
-      cpf_cnpj: r["CPF/CNPJ"] ?? r["CPF"] ?? r["CNPJ"] ?? null,
-      cidade: r["CIDADE"] ?? r["Cidade"] ?? null,
-      uf: r["UF"] ?? null,
-      regiao: r["REGIÃO"] ?? r["REGIAO"] ?? r["Região"] ?? null,
-      rua: r["RUA"] ?? r["Rua"] ?? r["ENDEREÇO"] ?? null,
-      bairro: r["BAIRRO"] ?? r["Bairro"] ?? null,
-      codigo_postal: r["CEP"] ?? null,
-      inscricao_estadual:
-        r["INSCRIÇÃO ESTADUAL"] ?? r["INSCRICAO ESTADUAL"] ?? null,
+      // Only include columns that exist in the cadastro table schema
+      nome: r[2] ?? null,
+      codigo_postal: r[3] ? String(r[3]) : null,
+      uf: r[4] ?? null,
+      rua: r[5] ?? null,
+      cidade: r[6] ?? null,
+      bairro: r[7] ?? null,
+      inscricao_estadual: r[10] ? String(r[10]) : null,
+      // cpf_cnpj: use col[11] (combined) — the unique conflict key
+      cpf_cnpj: r[11] ? String(r[11]) : null,
     }))
     .filter((r) => r.nome);
 
-  if (mapped.length > 0) {
+  // Deduplicate by cpf_cnpj — keep last occurrence to avoid
+  // "ON CONFLICT DO UPDATE command cannot affect row a second time"
+  const deduped = Object.values(
+    mapped.reduce((acc, r) => {
+      const key = r.cpf_cnpj ?? r.nome;
+      acc[key] = r;
+      return acc;
+    }, {})
+  );
+
+  if (deduped.length > 0) {
     const { error } = await supabase
       .from("cadastro")
-      .upsert(mapped, { onConflict: "cpf_cnpj" });
+      .upsert(deduped, { onConflict: "cpf_cnpj" });
     if (error) console.error("Erro CADASTRO:", error.message);
-    else console.log(`✓ CADASTRO: ${mapped.length} linhas importadas`);
+    else console.log(`✓ CADASTRO: ${deduped.length} linhas importadas (${mapped.length} no total, ${mapped.length - deduped.length} duplicatas removidas)`);
   } else {
     console.log("CADASTRO: nenhuma linha encontrada");
   }
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+const VALID_STATUS_PLANTIO = new Set([
+  "CULTIVANDO",
+  "COLHENDO",
+  "COLHIDO",
+  "FINALIZADO",
+  "AGUARDANDO",
+]);
+
+/**
+ * Normalizes a status_plantio value to a valid enum member or null.
+ * Values like "SEQUEIRO" and "IRRIGADO" (which describe irrigation type,
+ * not planting status) are not valid enum members and must become null.
+ */
+function normalizeStatusPlantio(value) {
+  if (value == null) return null;
+  const normalized = String(value).trim().toUpperCase();
+  return VALID_STATUS_PLANTIO.has(normalized) ? normalized : null;
 }
 
 // ── INTEGRADO ─────────────────────────────────────────────────────────────────
@@ -85,9 +126,10 @@ if (sheetIntegrado) {
         r["MUNICÍPIO"] ?? r["MUNICIPIO"] ?? r["Município"] ?? null,
       cultivar: r["CULTIVAR"] ?? r["Cultivar"] ?? null,
       area_ha:
-        Number(r["ÁREA (HA)"] ?? r["AREA HA"] ?? r["ÁREA"] ?? 0) || null,
-      status_plantio:
-        r["STATUS PLANTIO"] ?? r["STATUS"] ?? r["Status"] ?? null,
+        Number(r["ÁREA (HÁ)"] ?? r["ÁREA (HA)"] ?? r["AREA HA"] ?? r["ÁREA"] ?? 0) || null,
+      status_plantio: normalizeStatusPlantio(
+        r["STATUS PLANTIO"] ?? r["STATUS"] ?? r["Status"] ?? null
+      ),
       tipo_campo: r["TIPO CAMPO"] ?? r["Tipo Campo"] ?? null,
       tipo_contrato: r["TIPO CONTRATO"] ?? r["Tipo Contrato"] ?? null,
       responsavel:
@@ -97,7 +139,7 @@ if (sheetIntegrado) {
         null,
       assistente: r["ASSISTENTE"] ?? r["Assistente"] ?? null,
       valor_total:
-        Number(r["VALOR TOTAL"] ?? r["Valor Total"] ?? 0) || null,
+        Number(r["VALOR TOTAL (R$)"] ?? r["VALOR TOTAL"] ?? r["Valor Total"] ?? 0) || null,
       volume_bag:
         Number(
           r["VOLUME (BAG)"] ??
@@ -105,8 +147,23 @@ if (sheetIntegrado) {
             r["Volume (bag)"] ??
             0
         ) || null,
+      toneladas:
+        Number(
+          r["TONELADAS"] ??
+            r["Toneladas"] ??
+            r["TONELADA"] ??
+            r["TON"] ??
+            r["Ton"] ??
+            0
+        ) || null,
+      meta_ha:
+        Number(r["META (HÁ)"] ?? r["META (HA)"] ?? r["META HA"] ?? r["META"] ?? 0) || null,
+      area_plantada_ha:
+        Number(r["ÁREA PLANTADA (HA)"] ?? r["AREA PLANTADA"] ?? r["ÁREA PLANTADA"] ?? 0) || null,
+      nr_contrato: r["NR CONTRATO"] ?? r["Nº CONTRATO"] ?? r["NR. CONTRATO"] ?? null,
+      nr_pedido: r["NR PEDIDO"] ?? r["Nº PEDIDO"] ?? r["NR. PEDIDO"] ?? null,
       cod_fornecedor:
-        r["COD. FORNECEDOR"] ?? r["CÓDIGO FORNECEDOR"] ?? null,
+        r["COD.FORNECEDOR"] ?? r["COD. FORNECEDOR"] ?? r["CÓDIGO FORNECEDOR"] ?? null,
       codigo_coop: r["CÓDIGO COOP"] ?? r["COD COOP"] ?? null,
       renasem: r["RENASEM"] ?? null,
       local_beneficiamento:
@@ -146,7 +203,7 @@ if (sheetCampo) {
         r["MUNICÍPIO"] ?? r["MUNICIPIO"] ?? r["Município"] ?? null,
       uf: r["UF"] ?? null,
       area_ha:
-        Number(r["ÁREA (HA)"] ?? r["AREA HA"] ?? r["ÁREA"] ?? 0) || null,
+        Number(r["ÁREA (HÁ)"] ?? r["ÁREA (HA)"] ?? r["AREA HA"] ?? r["ÁREA"] ?? 0) || null,
       situacao:
         r["SITUAÇÃO"] ??
         r["SITUACAO"] ??

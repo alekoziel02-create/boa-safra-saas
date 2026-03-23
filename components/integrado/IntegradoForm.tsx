@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
@@ -66,42 +66,55 @@ export function IntegradoForm({
   initial,
 }: IntegradoFormProps) {
   const isEdit = !!initial;
+
+  const defaultValues: FormData = {
+    nome_produtor: initial?.nome_produtor ?? "",
+    safra: initial?.safra ?? "",
+    uf: initial?.uf ?? "",
+    municipio: initial?.municipio ?? "",
+    cultivar: initial?.cultivar ?? "",
+    area_ha: initial?.area_ha ?? null,
+    status_plantio: initial?.status_plantio ?? "",
+    tipo_campo: initial?.tipo_campo ?? "",
+    tipo_contrato: initial?.tipo_contrato ?? "",
+    responsavel: initial?.responsavel ?? "",
+    assistente: initial?.assistente ?? "",
+    valor_total: initial?.valor_total ?? null,
+    volume_bag: initial?.volume_bag ?? null,
+    obs: initial?.obs ?? "",
+  };
+
   const {
-    register,
+    control,
     handleSubmit,
     reset,
-    setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(schema) as any,
-    defaultValues: initial
-      ? {
-          nome_produtor: initial.nome_produtor ?? "",
-          safra: initial.safra,
-          uf: initial.uf,
-          municipio: initial.municipio,
-          cultivar: initial.cultivar,
-          area_ha: initial.area_ha,
-          status_plantio: initial.status_plantio,
-          tipo_campo: initial.tipo_campo,
-          tipo_contrato: initial.tipo_contrato,
-          responsavel: initial.responsavel,
-          assistente: initial.assistente,
-          valor_total: initial.valor_total,
-          volume_bag: initial.volume_bag,
-          obs: initial.obs,
-        }
-      : { nome_produtor: "" },
+    defaultValues,
   });
 
   useEffect(() => {
     if (open) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      reset((initial ?? {}) as any);
+      reset({
+        nome_produtor: initial?.nome_produtor ?? "",
+        safra: initial?.safra ?? "",
+        uf: initial?.uf ?? "",
+        municipio: initial?.municipio ?? "",
+        cultivar: initial?.cultivar ?? "",
+        area_ha: initial?.area_ha ?? null,
+        status_plantio: initial?.status_plantio ?? "",
+        tipo_campo: initial?.tipo_campo ?? "",
+        tipo_contrato: initial?.tipo_contrato ?? "",
+        responsavel: initial?.responsavel ?? "",
+        assistente: initial?.assistente ?? "",
+        valor_total: initial?.valor_total ?? null,
+        volume_bag: initial?.volume_bag ?? null,
+        obs: initial?.obs ?? "",
+      });
     }
-  }, [open, initial]);
+  }, [open, initial, reset]);
 
   async function onSubmit(values: FormData) {
     const method = isEdit ? "PUT" : "POST";
@@ -125,7 +138,19 @@ export function IntegradoForm({
   const tf = (name: keyof FormData, label: string, placeholder = "") => (
     <div className="space-y-1">
       <Label htmlFor={name}>{label}</Label>
-      <Input id={name} placeholder={placeholder} {...register(name)} />
+      <Controller
+        name={name}
+        control={control}
+        render={({ field }) => (
+          <Input
+            id={name}
+            placeholder={placeholder}
+            {...field}
+            value={(field.value as string) ?? ""}
+            onChange={(e) => field.onChange(e.target.value)}
+          />
+        )}
+      />
       {errors[name] && (
         <p className="text-xs text-red-500">
           {errors[name]?.message as string}
@@ -155,21 +180,27 @@ export function IntegradoForm({
 
           <div className="space-y-1">
             <Label>Status Plantio</Label>
-            <Select
-              value={watch("status_plantio") ?? ""}
-              onValueChange={(v) => setValue("status_plantio", v as string | null)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione" />
-              </SelectTrigger>
-              <SelectContent>
-                {STATUS_OPTIONS.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Controller
+              name="status_plantio"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  value={(field.value as string) ?? ""}
+                  onValueChange={(v) => field.onChange(v)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STATUS_OPTIONS.map((s) => (
+                      <SelectItem key={s} value={s}>
+                        {s}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </div>
 
           {tf("tipo_campo", "Tipo Campo")}
@@ -180,7 +211,17 @@ export function IntegradoForm({
           {tf("volume_bag", "Volume (bag)")}
           <div className="col-span-2 space-y-1">
             <Label>Obs.</Label>
-            <Input {...register("obs")} />
+            <Controller
+              name="obs"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  value={(field.value as string) ?? ""}
+                  onChange={(e) => field.onChange(e.target.value)}
+                />
+              )}
+            />
           </div>
 
           <DialogFooter className="col-span-2 pt-2">
