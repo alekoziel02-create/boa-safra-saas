@@ -28,8 +28,8 @@ export function IntegradoCharts({ ufStats, cultivarStats, produtorStats, tonelad
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div className="bg-white rounded-xl border p-4">
-        <p className="text-sm font-semibold text-gray-700 mb-3">Área (ha) por UF</p>
+      <div className="bg-white rounded-2xl border p-4">
+        <p className="text-sm font-bold text-gray-800 mb-3">Área (ha) por UF</p>
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={ufStats}>
             <CartesianGrid strokeDasharray="3 3" stroke="#f0fdf4" />
@@ -41,8 +41,8 @@ export function IntegradoCharts({ ufStats, cultivarStats, produtorStats, tonelad
         </ResponsiveContainer>
       </div>
 
-      <div className="bg-white rounded-xl border p-4">
-        <p className="text-sm font-semibold text-gray-700 mb-3">Volume (bags) por Cultivar</p>
+      <div className="bg-white rounded-2xl border p-4">
+        <p className="text-sm font-bold text-gray-800 mb-3">Volume (bags) por Cultivar</p>
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={cultivarStats} layout="vertical">
             <CartesianGrid strokeDasharray="3 3" stroke="#f0fdf4" />
@@ -54,8 +54,8 @@ export function IntegradoCharts({ ufStats, cultivarStats, produtorStats, tonelad
         </ResponsiveContainer>
       </div>
 
-      <div className="bg-white rounded-xl border p-4">
-        <p className="text-sm font-semibold text-gray-700 mb-3">Toneladas por Cultivar</p>
+      <div className="bg-white rounded-2xl border p-4">
+        <p className="text-sm font-bold text-gray-800 mb-3">Toneladas por Cultivar</p>
         {toneladasStats.length === 0 ? (
           <div className="flex items-center justify-center h-[220px] text-sm text-gray-400">
             Sem dados de toneladas
@@ -73,8 +73,8 @@ export function IntegradoCharts({ ufStats, cultivarStats, produtorStats, tonelad
         )}
       </div>
 
-      <div className="bg-white rounded-xl border p-4">
-        <p className="text-sm font-semibold text-gray-700 mb-3">Distribuição por Produtor</p>
+      <div className="bg-white rounded-2xl border p-4">
+        <p className="text-sm font-bold text-gray-800 mb-3">Distribuição por Produtor</p>
         <ResponsiveContainer width="100%" height={220}>
           <PieChart>
             <Pie
