@@ -16,17 +16,18 @@ export function KpiCard({
   return (
     <div
       className={cn(
-        "bg-white rounded-xl border-t-4 p-4 shadow-sm",
+        "animate-in fade-in-0 slide-in-from-bottom-2 duration-300",
+        "bg-white rounded-2xl border-t-4 p-5 shadow-[0_1px_4px_rgba(0,0,0,0.07)]",
         colorClass
       )}
     >
       <div className="flex items-center justify-between mb-1">
-        <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-400">
           {label}
         </p>
         {icon && <span className="text-green-agro-700">{icon}</span>}
       </div>
-      <p className="text-2xl font-bold text-gray-800">{value}</p>
+      <p className="text-2xl font-extrabold tracking-tight text-gray-900">{value}</p>
     </div>
   );
 }
