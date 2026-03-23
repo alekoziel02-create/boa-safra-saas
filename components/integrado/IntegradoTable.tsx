@@ -188,11 +188,11 @@ export function IntegradoTable({
           <Table>
             <TableHeader>
               {table.getHeaderGroups().map((hg) => (
-                <TableRow key={hg.id} className="bg-green-agro-50">
+                <TableRow key={hg.id} className="bg-gray-50">
                   {hg.headers.map((h) => (
                     <TableHead
                       key={h.id}
-                      className="text-green-agro-700 font-semibold text-xs uppercase"
+                      className="bg-gray-50 text-[11px] font-semibold uppercase tracking-wider text-gray-500"
                     >
                       {flexRender(
                         h.column.columnDef.header,
@@ -207,7 +207,7 @@ export function IntegradoTable({
               {table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
-                  className="hover:bg-green-agro-50/50"
+                  className="hover:bg-green-50/50 transition-colors duration-100"
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id} className="text-sm">
@@ -230,6 +230,7 @@ export function IntegradoTable({
             <Button
               variant="outline"
               size="sm"
+              className="rounded-lg text-sm font-medium"
               disabled={page <= 1}
               onClick={() => onPageChange(page - 1)}
             >
@@ -238,6 +239,7 @@ export function IntegradoTable({
             <Button
               variant="outline"
               size="sm"
+              className="rounded-lg text-sm font-medium"
               disabled={page >= totalPages}
               onClick={() => onPageChange(page + 1)}
             >
