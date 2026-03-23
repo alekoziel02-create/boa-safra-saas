@@ -38,7 +38,7 @@ export function FilterCombobox({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         className={cn(
-          "inline-flex items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm font-normal shadow-sm hover:bg-accent hover:text-accent-foreground focus:outline-none",
+          "inline-flex items-center justify-between rounded-lg border border-input bg-background px-3 py-2 text-sm font-normal shadow-sm hover:bg-accent hover:text-accent-foreground focus:outline-none",
           width,
           !value && "text-muted-foreground"
         )}
