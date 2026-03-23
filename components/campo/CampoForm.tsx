@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -75,6 +76,13 @@ export function CampoForm({
         }
       : { produtor: "" },
   });
+
+  useEffect(() => {
+    if (open) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      reset((initial ?? {}) as any);
+    }
+  }, [open, initial]);
 
   async function onSubmit(values: FormData) {
     const method = isEdit ? "PUT" : "POST";

@@ -1,15 +1,9 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Search, X } from "lucide-react";
+import { FilterCombobox } from "@/components/shared/FilterCombobox";
 
 interface FilterOptions {
   safras: string[];
@@ -36,38 +30,16 @@ interface IntegradoFiltersProps {
   onClear: () => void;
 }
 
-const SELECT_ALL = "__all__";
-const toVal = (v: string) => v || SELECT_ALL;
-const fromVal = (v: string | null) => (!v || v === SELECT_ALL ? "" : v);
-
 export function IntegradoFilters({
   filters,
   options,
   onChange,
   onClear,
 }: IntegradoFiltersProps) {
-  const selectFilter = (key: string, label: string, items: string[]) => (
-    <Select
-      value={toVal(filters[key as keyof typeof filters] ?? "")}
-      onValueChange={(v) => onChange(key, fromVal(v as string | null))}
-    >
-      <SelectTrigger className="w-40 text-sm">
-        <SelectValue placeholder={label} />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={SELECT_ALL}>Todos</SelectItem>
-        {items.map((item) => (
-          <SelectItem key={item} value={item}>
-            {item}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-
   return (
     <div className="bg-white rounded-xl border p-4">
       <div className="flex items-center gap-2 flex-wrap">
+        {/* Text search */}
         <div className="relative">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <Input
@@ -78,15 +50,44 @@ export function IntegradoFilters({
           />
         </div>
 
-        {selectFilter("safra", "Safra", options?.safras ?? [])}
-        {selectFilter("uf", "UF", options?.ufs ?? [])}
-        {selectFilter("status_plantio", "Status", options?.statuses ?? [])}
-        {selectFilter("tipo_campo", "Tipo Campo", options?.tiposCampo ?? [])}
-        {selectFilter(
-          "tipo_contrato",
-          "Tipo Contrato",
-          options?.tiposContrato ?? []
-        )}
+        <FilterCombobox
+          placeholder="Safra"
+          options={options?.safras ?? []}
+          value={filters.safra}
+          onChange={(v) => onChange("safra", v)}
+        />
+
+        <FilterCombobox
+          placeholder="UF"
+          options={options?.ufs ?? []}
+          value={filters.uf}
+          onChange={(v) => onChange("uf", v)}
+          width="w-28"
+        />
+
+        <FilterCombobox
+          placeholder="Status"
+          options={options?.statuses ?? []}
+          value={filters.status_plantio}
+          onChange={(v) => onChange("status_plantio", v)}
+          width="w-40"
+        />
+
+        <FilterCombobox
+          placeholder="Tipo Campo"
+          options={options?.tiposCampo ?? []}
+          value={filters.tipo_campo}
+          onChange={(v) => onChange("tipo_campo", v)}
+          width="w-40"
+        />
+
+        <FilterCombobox
+          placeholder="Tipo Contrato"
+          options={options?.tiposContrato ?? []}
+          value={filters.tipo_contrato}
+          onChange={(v) => onChange("tipo_contrato", v)}
+          width="w-44"
+        />
 
         <Input
           placeholder="Município"
@@ -107,12 +108,7 @@ export function IntegradoFilters({
           className="w-36 text-sm"
         />
 
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onClear}
-          className="text-gray-500"
-        >
+        <Button variant="ghost" size="sm" onClick={onClear} className="text-gray-500">
           <X className="w-4 h-4 mr-1" /> Limpar
         </Button>
       </div>

@@ -23,6 +23,10 @@ const INIT = {
   propriedade: "",
   cultivar: "",
   talhao: "",
+  data_plantio_inicio_from: "",
+  data_plantio_inicio_to: "",
+  data_colheita_from: "",
+  data_colheita_to: "",
 };
 
 export default function CampoPage() {
@@ -31,7 +35,7 @@ export default function CampoPage() {
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(filters.search, 300);
 
-  const { data, count, kpis, loading, reload } = useCampo({
+  const { data, count, kpis, options, loading, reload } = useCampo({
     ...filters,
     search: debouncedSearch,
     page,
@@ -57,6 +61,7 @@ export default function CampoPage() {
       <div className="flex-1 p-6 space-y-5">
         <CampoFiltersBar
           filters={filters}
+          options={options}
           onChange={setFilter}
           onClear={clearFilters}
         />
@@ -73,10 +78,7 @@ export default function CampoPage() {
               <Button
                 size="sm"
                 className="bg-green-agro-700 hover:bg-green-agro-900"
-                onClick={() => {
-                  setEditing(null);
-                  setFormOpen(true);
-                }}
+                onClick={() => { setEditing(null); setFormOpen(true); }}
               >
                 <Plus className="w-4 h-4 mr-1" /> Novo Campo
               </Button>
@@ -91,10 +93,7 @@ export default function CampoPage() {
           loading={loading}
           isAdmin={isAdmin}
           onPageChange={setPage}
-          onEdit={(row) => {
-            setEditing(row);
-            setFormOpen(true);
-          }}
+          onEdit={(row) => { setEditing(row); setFormOpen(true); }}
         />
       </div>
       <CampoForm
