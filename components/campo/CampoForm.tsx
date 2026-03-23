@@ -119,13 +119,14 @@ export function CampoForm({
 
   const tf = (name: keyof FormData, label: string) => (
     <div className="space-y-1">
-      <Label htmlFor={name}>{label}</Label>
+      <Label htmlFor={name} className="text-[10px] font-semibold uppercase tracking-widest text-gray-500 mb-1 block">{label}</Label>
       <Controller
         name={name}
         control={control}
         render={({ field }) => (
           <Input
             id={name}
+            className="rounded-lg focus:ring-2 focus:ring-green-500/20 focus:border-green-500"
             {...field}
             value={(field.value as string) ?? ""}
             onChange={(e) => field.onChange(e.target.value)}
@@ -144,7 +145,7 @@ export function CampoForm({
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-green-agro-700">
+          <DialogTitle className="text-lg font-bold tracking-tight">
             {isEdit ? "Editar Campo" : "Novo Campo"}
           </DialogTitle>
         </DialogHeader>
@@ -172,7 +173,7 @@ export function CampoForm({
             </Button>
             <Button
               type="submit"
-              className="bg-green-agro-700 hover:bg-green-agro-900"
+              className="bg-green-agro-700 hover:bg-green-agro-900 font-semibold rounded-lg transition-colors"
               disabled={isSubmitting}
             >
               {isSubmitting ? (
