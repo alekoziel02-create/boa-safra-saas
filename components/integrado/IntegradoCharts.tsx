@@ -75,23 +75,41 @@ export function IntegradoCharts({ ufStats, cultivarStats, produtorStats, tonelad
 
       <div className="bg-white rounded-2xl border p-4">
         <p className="text-sm font-bold text-gray-800 mb-3">Distribuição por Produtor</p>
-        <ResponsiveContainer width="100%" height={220}>
+        <ResponsiveContainer width="100%" height={300}>
           <PieChart>
             <Pie
               data={produtorStats}
               dataKey="value"
               nameKey="name"
               cx="50%"
-              cy="50%"
-              outerRadius={70}
-              label={({ percent }) => `${((percent ?? 0) * 100).toFixed(0)}%`}
+              cy="42%"
+              outerRadius={80}
+              labelLine={false}
+              label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+                if ((percent ?? 0) < 0.04) return null;
+                const RADIAN = Math.PI / 180;
+                const radius = (innerRadius ?? 0) + ((outerRadius ?? 0) - (innerRadius ?? 0)) * 0.6;
+                const x = (cx ?? 0) + radius * Math.cos(-(midAngle ?? 0) * RADIAN);
+                const y = (cy ?? 0) + radius * Math.sin(-(midAngle ?? 0) * RADIAN);
+                return (
+                  <text x={x} y={y} fill="white" textAnchor="middle" dominantBaseline="central" fontSize={11} fontWeight={600}>
+                    {`${((percent ?? 0) * 100).toFixed(0)}%`}
+                  </text>
+                );
+              }}
             >
               {produtorStats.map((_, i) => (
                 <Cell key={i} fill={PRODUCER_COLORS[i % PRODUCER_COLORS.length]} />
               ))}
             </Pie>
-            <Legend />
-            <Tooltip />
+            <Legend
+              layout="horizontal"
+              verticalAlign="bottom"
+              align="center"
+              wrapperStyle={{ fontSize: 11, paddingTop: 12 }}
+              formatter={(value) => <span style={{ color: "#374151" }}>{value}</span>}
+            />
+            <Tooltip formatter={(value, name) => [value, name]} />
           </PieChart>
         </ResponsiveContainer>
       </div>
