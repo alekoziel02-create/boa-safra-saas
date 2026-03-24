@@ -180,7 +180,7 @@ export function IntegradoForm({
           {tf("area_ha", "Área (ha)")}
 
           <div className="space-y-1">
-            <Label>Status Plantio</Label>
+            <Label className="text-[10px] font-semibold uppercase tracking-widest text-gray-500 mb-1 block">Status Plantio</Label>
             <Controller
               name="status_plantio"
               control={control}
@@ -211,7 +211,7 @@ export function IntegradoForm({
           {tf("valor_total", "Valor Total")}
           {tf("volume_bag", "Volume (bag)")}
           <div className="col-span-2 space-y-1">
-            <Label>Obs.</Label>
+            <Label className="text-[10px] font-semibold uppercase tracking-widest text-gray-500 mb-1 block">Obs.</Label>
             <Controller
               name="obs"
               control={control}
