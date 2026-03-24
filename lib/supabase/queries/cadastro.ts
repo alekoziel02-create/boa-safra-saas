@@ -18,10 +18,6 @@ export async function getCadastroList(
     );
   }
 
-  return query;
+  return await query;
 }
 
-export async function getCadastroNomes() {
-  const supabase = createClient();
-  return supabase.from("cadastro").select("id, nome").order("nome");
-}

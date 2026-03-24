@@ -1,6 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+
+const CadastroSchema = z.object({
+  nome: z.string().min(1, "Nome é obrigatório"),
+  cpf_cnpj: z.string().nullable().optional(),
+  codigo_postal: z.string().nullable().optional(),
+  regiao: z.string().nullable().optional(),
+  rua: z.string().nullable().optional(),
+  cidade: z.string().nullable().optional(),
+  bairro: z.string().nullable().optional(),
+  uf: z.string().nullable().optional(),
+  inscricao_estadual: z.string().nullable().optional(),
+});
 
 async function getCallerRole(): Promise<string | null> {
   const supabase = createServerSupabaseClient();
@@ -16,11 +29,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Acesso negado" }, { status: 403 });
   }
 
-  const body = await req.json();
+  const parsed = CadastroSchema.safeParse(await req.json());
+  if (!parsed.success)
+    return NextResponse.json({ error: parsed.error.flatten() }, { status: 422 });
+
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("cadastro")
-    .insert(body)
+    .insert(parsed.data)
     .select()
     .single();
 
@@ -35,11 +51,16 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: "Acesso negado" }, { status: 403 });
   }
 
-  const { id, ...body } = await req.json();
+  const raw = await req.json();
+  const { id } = raw;
+  const parsed = CadastroSchema.partial().safeParse(raw);
+  if (!parsed.success)
+    return NextResponse.json({ error: parsed.error.flatten() }, { status: 422 });
+
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("cadastro")
-    .update(body)
+    .update(parsed.data)
     .eq("id", id)
     .select()
     .single();

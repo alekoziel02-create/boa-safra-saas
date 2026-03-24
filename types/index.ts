@@ -153,6 +153,7 @@ export interface CampoKpis {
   area_total: number;
   area_colhida: number;
   volume_total_kg: number;
+  produtividade_media: number;
 }
 
 // ─── USUÁRIO ─────────────────────────────────────────────────
